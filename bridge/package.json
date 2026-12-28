@@ -1,6 +1,6 @@
 {
   "name": "sophie-bridge",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Background bridge for Sophie (Qwen build). No Witchcraft/Geraldlol code or dependency.",
   "main": "src/main.js",

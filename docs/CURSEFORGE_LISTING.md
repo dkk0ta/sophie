@@ -72,7 +72,7 @@ it was never going to work for.
 
 ## Changelog (CurseForge "changelog" field for this version)
 
-### 0.1.0-base
+### 1.0.0
 
 Initial public packaging. Addon-only — see project description for the required separate bridge
 setup. No functional changes from internal development; this is the first version packaged for
