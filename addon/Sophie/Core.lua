@@ -395,6 +395,21 @@ function Sophie_OnReplyChunk(text, sequence, chunkIndex, chunkTotal)
     end
   end
 
+  -- Real bug, seen live: a question sent right before a /reload (or one whose 45s timeout
+  -- already fired, freeing the player to ask something else) can still have its reply land
+  -- LATE, on this client's one-shot delivery attempt (see SlotWatcher.lua). Before this check,
+  -- ANY completed reply got displayed and recorded as "the" answer, no matter how old - so a
+  -- late-arriving reply to an earlier question (e.g. a macro request) could silently overwrite
+  -- the bubble/chat with stale content right after asking something completely unrelated (e.g.
+  -- "hi"), with no indication anything was wrong. outbox.sequence is always the MOST RECENTLY
+  -- SENT question (restored from SophieDB.lastSequence across reload too - see ADDON_LOADED
+  -- below), so a completed reply whose sequence doesn't match it is, by definition, an answer to
+  -- a question that's no longer the current one - drop it instead of showing it.
+  if complete and sequence ~= outbox.sequence then
+    replyBuffer = {}
+    return
+  end
+
   if complete then
     waitingForReply = false
     if ns.MarkReplySeen then ns.MarkReplySeen() end
@@ -652,7 +667,12 @@ SlashCmdList["SOPHIE"] = function(msg)
     ok, reason = Sophie_Ask(outgoing)
   end
   if ok then
-    print("|cff66ccffSophie:|r (thinking...)")
+    -- Gated the same as every other reply/notice print (db().toastChat) - the user wants the
+    -- "Also show notices in chat" box to mean NO Sophie chat text at all when unchecked, not just
+    -- the final reply.
+    if SophieDB and SophieDB.toastChat then
+      print("|cff66ccffSophie:|r (thinking...)")
+    end
   else
     print("|cff66ccffSophie:|r " .. tostring(reason))
   end

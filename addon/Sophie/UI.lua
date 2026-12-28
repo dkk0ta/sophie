@@ -432,7 +432,16 @@ local function showReply(text)
 
     if text ~= "" then ns.LastReplyText = text end
     if text ~= "" then
-        print("|cff66ccffSophie:|r " .. text)
+        -- Real bug, seen live: "Also show notices in chat" was unchecked, several /reloads were
+        -- done, and replies still kept printing to chat. Root cause: this print was never gated by
+        -- db().toastChat at all - that setting only ever gated showToast()'s own print above, and
+        -- showReply (this function) is the ENTIRELY SEPARATE path every normal/ambient AI reply
+        -- goes through (manual /sophie asks, idle CompanionChat banter, etc. - see Sophie_ShowReply
+        -- below). No amount of reloading could have fixed it since the code itself never checked
+        -- the setting here.
+        if db().toastChat then
+            print("|cff66ccffSophie:|r " .. text)
+        end
         if type(ns.AppendConsoleHistory) == "function" then ns.AppendConsoleHistory("sophie", text) end
         showBubble(text, HOLD)
     end

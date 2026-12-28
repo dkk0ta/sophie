@@ -117,19 +117,64 @@ local function undoLastMacro()
     store.macroUndo = nil
 end
 
+-- Real bug, seen live: asked for a plain Sinister Strike macro, the model wrote
+-- "/cast!Sinister Strike" - no space between the command and its argument, which WoW's macro
+-- parser doesn't accept (it needs "/cast Sinister Strike" or, if a "!" prefix genuinely applies,
+-- "/cast !Sinister Strike" with the space still there). The model appears to have picked up the
+-- "!" convention from MACRO_SYNTAX_REFERENCE above and misapplied it to an instant ability that
+-- never needed it, while also dropping the required space - two separate mistakes, but both
+-- produce the same broken shape: a slash command glued directly to whatever follows it. Fixed
+-- defensively rather than by prompt-tuning alone (a model can still drift): any line that starts
+-- with a recognized slash-command word immediately followed by a non-space character gets a space
+-- inserted, independent of whether that command word happens to be followed by "!".
+local function normalizeMacroBody(body)
+    local lines = {}
+    for line in (body .. "\n"):gmatch("(.-)\n") do
+        local cmd = line:match("^(/%a+)")
+        if cmd then
+            -- Deliberately NOT a single gsub("^(/%a+)(%S)", "%1 %2") - that pattern backtracks:
+            -- when the line already has a real space further in (e.g. "/cast Sinister Strike"),
+            -- Lua's greedy %a+ still has to satisfy the mandatory %S right after it, so it gives
+            -- back letters from the command word itself until the character after IS non-space -
+            -- "/cast Sinister..." became "/cas" + " " + "t Sinister...", silently corrupting an
+            -- already-correct command. Checking the boundary character directly (plain string
+            -- indexing, no backtracking) only ever inserts a space, never moves one.
+            local nextChar = line:sub(#cmd + 1, #cmd + 1)
+            if nextChar ~= "" and nextChar ~= " " and nextChar ~= "\t" then
+                line = cmd .. " " .. line:sub(#cmd + 1)
+            end
+        end
+        lines[#lines + 1] = line
+    end
+    return table.concat(lines, "\n")
+end
+
 -- "Macro sets, not just one macro" - a reply can carry SEVERAL
 -- [[SOPHIE_MACRO]]...[[/SOPHIE_MACRO]] blocks (e.g. "give me a full burst/utility kit for my
 -- spec"), each creating its own macro. Parses the reply, returning clean display text plus a LIST
 -- of { name, body } tables (empty list if none found). Exposed on ns so UI.lua's reply pipeline
 -- can call it.
+-- Real bug, seen live: the model wrote the OPENING tag as "[[SOPHIEMACRO name=\"X\"]]" - missing
+-- the underscore the prompt explicitly asks for - while the closing tag was the correct
+-- "[[/SOPHIE_MACRO]]". The strict pattern (both tags required "SOPHIE_MACRO" exactly) matched
+-- neither half, so nothing was extracted at all and the raw, un-stripped marker text leaked
+-- straight into the visible bubble. Same failure class already seen and defended against
+-- elsewhere in this project for mood tags (Core.lua's bracket-count-tolerant fallback) - a model
+-- that reliably gets the CONTENT right can still drift on exact punctuation. "_?" makes the
+-- underscore optional independently on each tag, so a mismatched pair (one with it, one without)
+-- still matches.
+local MACRO_OPEN_PATTERN = '%[%[SOPHIE_?MACRO name="([^"]*)"%]%]'
+local MACRO_CLOSE_PATTERN = '%[%[/SOPHIE_?MACRO%]%]'
+
 function ns.ExtractMacroMarker(text)
     if type(text) ~= "string" then return text, {} end
     local macros = {}
-    for name, body in text:gmatch('%[%[SOPHIE_MACRO name="([^"]*)"%]%](.-)%[%[/SOPHIE_MACRO%]%]') do
-        macros[#macros + 1] = { name = name, body = body:gsub('^%s+', ''):gsub('%s+$', '') }
+    for name, body in text:gmatch(MACRO_OPEN_PATTERN .. '(.-)' .. MACRO_CLOSE_PATTERN) do
+        local cleanBody = body:gsub('^%s+', ''):gsub('%s+$', '')
+        macros[#macros + 1] = { name = name, body = normalizeMacroBody(cleanBody) }
     end
     if #macros == 0 then return text, {} end
-    local clean = text:gsub('%[%[SOPHIE_MACRO.-%[%[/SOPHIE_MACRO%]%]', ''):gsub('^%s+', ''):gsub('%s+$', '')
+    local clean = text:gsub('%[%[SOPHIE_?MACRO.-' .. MACRO_CLOSE_PATTERN, ''):gsub('^%s+', ''):gsub('%s+$', '')
     return clean, macros
 end
 
