@@ -1,0 +1,143 @@
+## Interface: 16001
+## Title: Sophie
+## Notes: AI companion for WoW: Forever, backed by a local Qwen model. No Witchcraft dependency. Requires a separate one-time bridge+Ollama setup - see installer/install.js. Not usable from the addon alone.
+## Author: Sophie Project
+## Version: 1.0.0
+## SavedVariables: SophieDB
+## X-Sophie-Build: qwen
+## Category: Sophie
+# Fill these in once a real CurseForge/WoWInterface project exists (left commented so WoW's .toc
+# parser ignores them until then, same convention Blizzard uses for any optional/not-yet-applicable
+# metadata field):
+# ## X-Curse-Project-ID: 000000
+# ## X-WoWI-ID: 00000
+
+Features.lua
+ErrorCapture.lua
+DebugDispatcher.lua
+BagItemCache.lua
+Core.lua
+CharacterStore.lua
+Connections.lua
+PixelCodec.lua
+SlotWatcher.lua
+AskQueue.lua
+HistoryControl.lua
+SpotifyControl.lua
+GoldTracker.lua
+DurabilityWatcher.lua
+SelfBuffReminder.lua
+ItemWatchlist.lua
+NpcWatch.lua
+KillTracker.lua
+ItemLinkMarker.lua
+GearGapAdvisor.lua
+BagJunkAdvisor.lua
+HighestHitTracker.lua
+HighestHealTracker.lua
+CloseCallDetector.lua
+DeathFlavorReaction.lua
+FightRecap.lua
+RestedNudge.lua
+PvpFlagStatus.lua
+CollectionAlert.lua
+ElitePresenceWarning.lua
+ZoneMapIds.lua
+ZoneMapAutoDiscovery.lua
+DirectionArrow.lua
+TrainerLevelReference.lua
+TrainingCheck.lua
+NearbyQuestNpc.lua
+NaturalLanguageCommand.lua
+GatheringNodePing.lua
+QuestGroupWarning.lua
+WorldBossSighting.lua
+ProgressNudges.lua
+ProfessionCooldownReminder.lua
+WorldBuffReminder.lua
+RaidLockoutTracker.lua
+AuctionScan.lua
+IncomingGoldAdvisor.lua
+MarketAdvisor.lua
+ProfessionAdvisor.lua
+LootAdvisor.lua
+GearsetAdvisor.lua
+SessionMood.lua
+SessionGoal.lua
+WelcomeBack.lua
+HolidayLore.lua
+MilestoneReactions.lua
+ZoneFactDropper.lua
+ZoneOverview.lua
+ZoneHistoryRecap.lua
+QuestSummary.lua
+CompanionOpinion.lua
+CompanionDiary.lua
+CompanionStory.lua
+CompanionAdvice.lua
+MailboxGoldTracker.lua
+SessionRecap.lua
+NpcLoreData.lua
+CompanionReactions.lua
+CompanionChat.lua
+EnemyNemesis.lua
+EnemyPlayerAlert.lua
+ThreatMeter.lua
+ArathiBasinFlagAlert.lua
+PveNemesis.lua
+PvpSummary.lua
+PvpDamageByClass.lua
+GearBisEnrichment.lua
+TalentTooltipReader.lua
+SpellTooltipReader.lua
+KeybindAdvisor.lua
+PetNameAdvisor.lua
+CompanionMacro.lua
+CompanionScript.lua
+RoleplayEmoteWriter.lua
+ItemFlavorText.lua
+NemesisWantedPoster.lua
+TriviaQuestions.lua
+LoreTriviaGame.lua
+BetChallenge.lua
+AuctionDealFinder.lua
+PvpRatingAdvisor.lua
+PvpRankReaction.lua
+WorldPvpZoneFlavor.lua
+PlayerFactIndex.lua
+ItemAdvisor.lua
+ItemEffectReader.lua
+LootRollAdvisor.lua
+QuestAdvisor.lua
+LanguageCheck.lua
+FeedbackCorrection.lua
+ImplicitPreferenceLearning.lua
+SessionAnomalyWatcher.lua
+AutoVendor.lua
+QuestLoreCommentary.lua
+RaidPrepAdvisor.lua
+NearbyPlayerActivity.lua
+GuildBankScanner.lua
+UiLayoutSwitcher.lua
+QualityOfLife.lua
+InstanceRecap.lua
+SophieRelay.lua
+AuctionFriendWatch.lua
+InventoryCheck.lua
+DungeonFallback\Dungeons.lua
+DungeonFallback\Bosses.lua
+DungeonFallback\SharedLoot.lua
+DungeonFallback\DungeonAliases.lua
+DungeonFallback\Raids.lua
+DungeonBossBriefing.lua
+DungeonLookup.lua
+DungeonRecommendation.lua
+DungeonQuestOverview.lua
+WeaponDropFinder.lua
+SpriteArt.lua
+SpriteTest.lua
+Console.lua
+CompanionSpriteDataNew.lua
+CompanionSpriteDataOld.lua
+UI.lua
+CompanionSprite.lua

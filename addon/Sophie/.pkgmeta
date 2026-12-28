@@ -1,0 +1,42 @@
+# CurseForge/WoWInterface packaging config (standard BigWigsMods/wow-addon-packager format -
+# the same tool CurseForge's own "release" GitHub Action step uses). Run from THIS folder (the
+# addon root, where Sophie.toc lives)
+# with https://github.com/BigWigsMods/packager, or let CurseForge's own GitHub integration run it
+# automatically on a tagged release - no manual zipping needed either way.
+#
+# REAL STRUCTURAL LIMITATION, flagged honestly rather than silently ignored: this only packages
+# and auto-updates the IN-GAME ADDON (this Lua folder). It can NEVER install, update, or manage the
+# separate Node.js "bridge" process or the Ollama/local-model dependency that this addon needs to
+# actually talk to an AI - CurseForge (or WoWUp, or any addon manager) only ever touches
+# Interface/AddOns. A player who installs Sophie purely through CurseForge still needs to run
+# `node installer/install.js` (or a future standalone packaged installer) once, separately, for the
+# bridge+Ollama side - and if a future addon update changes the bridge<->addon wire protocol (pixel
+# grid size, slot-pool count, message schema - see docs/PROTOCOL.md), an addon-only CurseForge
+# update could silently desync from an un-updated bridge on the player's machine. No version-
+# mismatch detection/warning exists yet between the two sides - worth building before relying on
+# CurseForge as the primary update channel for anyone who isn't the original developer.
+
+package-as: Sophie
+
+# Dev-only source PNGs used to generate the in-game sprite textures elsewhere in this repo - never
+# referenced by Sophie.toc or any runtime Lua file, so they're real dead weight in a packaged
+# zip a player actually installs. Also the Node.js script that generates CompanionSpriteDataNew.lua
+# from those PNGs (convert-sprites.js) - never loaded by WoW itself (the .toc never references it),
+# and it `require()`s into the sibling bridge's node_modules, which doesn't exist in a player's
+# AddOns folder anyway.
+ignore:
+  - sprite_src_new
+  - sprite_src_new_backup_2026_12_16
+  - sprite_src_shadow
+  - convert-sprites.js
+  # Restored source for features not currently listed in Sophie.toc (not loaded by WoW, not
+  # part of the shipped feature set yet). Kept in the repo so the code isn't lost, but excluded
+  # here too so a packaging run can never include them even if a future .toc edit were made
+  # without updating this list.
+  - GuildMotdAdvisor.lua
+  - LfgAdvisor.lua
+  - SupplyNudge.lua
+  - TalentAdvisor.lua
+  - TalentCritique.lua
+  - TradeChatAdvisor.lua
+  - TradeFairnessCheck.lua
