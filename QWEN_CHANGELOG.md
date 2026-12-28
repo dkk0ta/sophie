@@ -1,5 +1,49 @@
 # Sophie — Qwen Build Changelog
 
+## 2026-12-28/29 (night) — pre-release bug sweep: chat toggle, stale replies, macro fixes
+
+Five real, live-reproduced bugs found and fixed in one session, all verified in-game afterward.
+
+**"Also show notices in chat" did nothing for ordinary replies.** The toggle only ever gated
+`showToast()`'s own chat print (used by discrete toast-style features like buff reminders) - the
+much more common path every normal/ambient reply goes through, `showReply()` in `UI.lua`, printed
+to chat completely unconditionally. Unchecking the box, reloading, asking again - nothing could
+ever have changed the behavior, since the code never checked the setting there at all. Gated it
+the same way `showToast` already was. Also gated the separate "(thinking...)" acknowledgment print
+in `Core.lua` behind the same setting, at the user's follow-up request.
+
+**Stale AI replies could overwrite a newer, unrelated answer.** A question sent right before a
+`/reload` (interrupting the addon's one-shot delivery timer) could still have its reply land late,
+after the player had already asked something completely different - with no mechanism to recognize
+it as stale, it would silently display as if answering the new question. Fixed in `Core.lua`:
+a completed reply whose sequence no longer matches the most recently sent question is now dropped
+instead of shown. Live-tested with a real reload-interrupt repro; confirmed working as intended.
+
+**AI-written macros had three separate bugs, found via live testing of a single feature:**
+1. `/cast!Sinister Strike` (no space after a glued slash-command) is invalid WoW macro syntax -
+   the model had picked up the documented `!`-prefix convention and misapplied it, dropping the
+   required space. Fixed with a space-insertion normalizer in `CompanionMacro.lua`.
+2. A missing underscore in either `[[SOPHIE_MACRO]]`/`[[SOPHIE_MACRO]]` marker tag (the model wrote
+   `[[SOPHIEMACRO ...]]`) made the old strict pattern match nothing at all, leaking the raw bracket
+   text straight into the visible bubble. Fixed by tolerating a missing underscore independently on
+   either tag.
+3. The natural-language request "Sophie do a sinister strike and eviscerate marco" (note: "marco",
+   not "macro") never reached macro-creation at all - "marco" wasn't recognized as the keyword, and
+   "do" had been deliberately excluded as a trigger verb (over-match worry). Fixed in
+   `NaturalLanguageCommand.lua`: "marco" is now accepted as an alternate spelling, and "do" now
+   counts as a creation verb, but only when it precedes the macro/marco keyword - so a genuine
+   question like "what does my macro do" still doesn't misfire into creating a new one.
+4. Even once routing correctly reached the macro-creation prompt, the model sometimes answered in
+   plain conversational advice with no marker at all - a prompt-compliance problem, not a routing
+   one. Rewrote the prompt in `CompanionMacro.lua` so the strict output-format rule is the first
+   thing the model reads, with a worked example, instead of one clause buried mid-sentence.
+
+All four fixes live-confirmed: the exact originally-failing phrasing now creates a clean macro with
+correctly-spaced `/cast` lines and no leaked marker text.
+
+Also reverted the minimap button back to the default Blizzard chat-bubble icon (Sophie's own logo
+had briefly replaced it this session) at the user's request.
+
 ## 2026-12-28 — intentional release-scope removals
 
 The current release intentionally removes the Supply Nudge, Talent Advisor/Critique,
