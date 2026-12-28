@@ -431,13 +431,38 @@ local PASSTHROUGH_COMMANDS = {
 -- existing behavior for every other passthrough command is completely unaffected.
 -- "generate" is included for a common, natural phrasing ("can you generate a
 -- macro for...") that shares no root with any of the original four. Deliberately NOT adding
--- "need"/"want" - those drift into the same over-match risk "do"/"try" were already excluded for.
+-- "need"/"want" - those drift into the same over-match risk "try" is still excluded for.
+--
+-- "do" WAS excluded here for exactly that over-match worry, but two separate real live attempts
+-- in the same session ("Sophie do a sinister strike and eviscerate marco", repeated verbatim on
+-- retry) used "do" as the ONLY verb and silently fell through every time - Sophie answered with a
+-- plain-prose macro explanation (no [[SOPHIE_MACRO]] marker at all, so nothing got created, and no
+-- error was ever shown to explain why). Handled as its own special case rather than just appended
+-- to the plain-substring list above, for two reasons a bare `:find("do", 1, true)` would get
+-- wrong: (1) "do" as a raw substring also matches inside totally unrelated words - "window",
+-- "undo", "code", "random" - so it needs real word-boundary matching (the `%f[%a]...%f[%A]`
+-- frontier pattern below); (2) even word-bounded, "do" alone can't tell a creation request
+-- ("Sophie do a ... macro") from a QUESTION about an existing one ("what does my macro do") -
+-- those two differ in word ORDER, not vocabulary, so "do" only counts as creation intent when it
+-- appears BEFORE the macro/marco keyword, matching the live bug's real phrasing while still
+-- leaving an existing-macro question alone.
+--
+-- Separately, the same two live attempts spelled it "marco" (a plausible fat-finger of "macro",
+-- and/or autocorrect), which the exact substring check below doesn't catch either - so even with
+-- "do" allowed, the message still wouldn't have matched without this. Checked as its own
+-- alternative rather than folded into a pattern, since "marco" is an uncommon enough word on its
+-- own (a name, "polo") that treating it as interchangeable with "macro" here is a safe trade.
 local MACRO_CREATION_VERBS = { "make", "build", "create", "write", "generate" }
 local function hasMacroCreationIntent(lowered)
-    if not lowered:find("macro", 1, true) then return false end
+    local macroPos = lowered:find("macro", 1, true)
+    local marcoPos = lowered:find("marco", 1, true)
+    if not macroPos and not marcoPos then return false end
+    local keywordPos = math.min(macroPos or math.huge, marcoPos or math.huge)
     for _, verb in ipairs(MACRO_CREATION_VERBS) do
         if lowered:find(verb, 1, true) then return true end
     end
+    local doStart = lowered:find("%f[%a]do%f[%A]")
+    if doStart and doStart < keywordPos then return true end
     return false
 end
 

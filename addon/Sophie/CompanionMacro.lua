@@ -231,12 +231,25 @@ local function requestMacro(input)
     -- bridge's outbound validation did, but a shorter prompt still transmits in fewer chunks, so
     -- the format instructions stay in prose rather than literal newlines regardless. The AI's
     -- REPLY is free to contain real newlines in the macro body.
+    --
+    -- Real bug, seen live even AFTER NL-routing correctly reached this function (confirmed via the
+    -- 2026-12-29 fallback fix): the model still answered in plain conversational prose ("Why not
+    -- try chaining Sinister Strike with a quick Eviscerate?") with NO [[SOPHIE_MACRO]] marker at
+    -- all - so nothing was ever created, and the player saw no error, just an answer that looked
+    -- superficially reasonable. The strict-format instruction was there, but buried in the MIDDLE
+    -- of a longer sentence after the request and the syntax reference, where a small model's
+    -- instruction-following is weakest (primacy/recency bias). Restructured so the non-negotiable
+    -- format rule is the VERY FIRST thing the model reads, repeated with a worked example (few-shot
+    -- beats prose instructions for small local models), and explicitly forbids commentary.
     local prompt = string.format(
-        'Write a WoW macro for: "%s". %s Reply with ONLY: [[SOPHIE_MACRO name="ShortName"]] on its '
-        .. 'own line, then the body (one slash command per line), then [[/SOPHIE_MACRO]] on its '
-        .. 'own line. Name <=16 chars, body <=255 chars. For several macros (a full kit), repeat '
-        .. 'the whole block once per macro with its own name. Only real WoW slash commands - if '
-        .. 'impossible as a macro, say so in plain text instead.', request, MACRO_SYNTAX_REFERENCE)
+        'STRICT OUTPUT FORMAT - no tips, commentary, or chit-chat outside it: reply with ONLY '
+        .. '[[SOPHIE_MACRO name="ShortName"]], then the macro body (one real WoW slash command per '
+        .. 'line), then [[/SOPHIE_MACRO]] - nothing before or after those brackets. Example: '
+        .. '[[SOPHIE_MACRO name="Burst"]]\n/cast Sinister Strike\n/cast Eviscerate\n[[/SOPHIE_MACRO]]. '
+        .. 'Now write a macro for: "%s". %s Name <=16 chars, body <=255 chars. For several macros (a '
+        .. 'full kit), repeat the whole [[SOPHIE_MACRO]]...[[/SOPHIE_MACRO]] block once per macro '
+        .. 'with its own name - still no text outside the blocks. Only if truly impossible as a '
+        .. 'macro, reply in plain text instead with no brackets at all.', request, MACRO_SYNTAX_REFERENCE)
     local ok, reason = ns.Ask(prompt)
     if not ok then
         print("|cff66ccffSophie:|r couldn't ask - " .. tostring(reason))

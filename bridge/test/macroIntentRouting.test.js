@@ -74,10 +74,29 @@ function main() {
     assert.strictEqual(result.count, 1);
   });
 
-  test('a message with "macro" but no creation verb (e.g. a vague follow-up) does NOT trigger the fallback - an honestly acknowledged remaining gap, not silently over-matched', () => {
+  test('2026-12-29: "do" (preceding the macro keyword) now also triggers the fallback - "can u try to do that macro?" was the exact live phrasing this gap left unfixed', () => {
     const L = freshState();
     const result = routeAndCapture(L, 'can u try to do that macro?');
-    assert.strictEqual(result.count, 0, 'no creation verb present - must not fire, to avoid over-broad false positives');
+    assert.strictEqual(result.count, 1, '"do" is now a recognized creation verb when it precedes "macro"/"marco"');
+  });
+
+  test('REGRESSION (the actual live bug, 2026-12-29): "Sophie do a sinister strike and eviscerate marco" (typo'
+    + ' for "macro", "do" as the only verb) now routes to macro creation', () => {
+    const L = freshState();
+    const result = routeAndCapture(L, 'Sophie do a sinister strike and eviscerate marco');
+    assert.strictEqual(result.count, 1);
+  });
+
+  test('"do" AFTER the macro keyword (a question about an EXISTING macro, not a creation request) does not trigger', () => {
+    const L = freshState();
+    const result = routeAndCapture(L, 'what does my current macro do');
+    assert.strictEqual(result.count, 0, '"do" only counts as creation intent when it precedes the macro/marco keyword');
+  });
+
+  test('"do" as a bare substring inside an unrelated word (not a whole word) does not trigger', () => {
+    const L = freshState();
+    const result = routeAndCapture(L, 'can you undo my macro');
+    assert.strictEqual(result.count, 0, '"undo" must not be misread as the word "do"');
   });
 
   test('a creation verb with no mention of "macro" at all does not trigger (e.g. an unrelated "make" request)', () => {
