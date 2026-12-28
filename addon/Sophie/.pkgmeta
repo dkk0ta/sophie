@@ -40,3 +40,6 @@ ignore:
   - TalentCritique.lua
   - TradeChatAdvisor.lua
   - TradeFairnessCheck.lua
+  # Dev diagnostic for the sprite rendering technique, not a feature - /sophiespritetest draws
+  # a procedural test shape to check rendering quality, nothing a player needs.
+  - SpriteTest.lua

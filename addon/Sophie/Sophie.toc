@@ -135,7 +135,6 @@ DungeonRecommendation.lua
 DungeonQuestOverview.lua
 WeaponDropFinder.lua
 SpriteArt.lua
-SpriteTest.lua
 Console.lua
 CompanionSpriteDataNew.lua
 CompanionSpriteDataOld.lua
