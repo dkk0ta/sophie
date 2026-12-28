@@ -877,7 +877,7 @@ local function createMinimapButton()
     local icon = button:CreateTexture(nil, "BACKGROUND")
     icon:SetSize(20, 20)
     icon:SetPoint("CENTER", 0, 1)
-    icon:SetTexture("Interface\\AddOns\\Sophie\\Textures\\MinimapIcon") -- Sophie's own logo, not the generic Blizzard chat-bubble icon
+    icon:SetTexture("Interface\\GossipFrame\\GossipGossipIcon") -- classic yellow chat-bubble icon
 
     local overlay = button:CreateTexture(nil, "OVERLAY")
     overlay:SetSize(53, 53)
