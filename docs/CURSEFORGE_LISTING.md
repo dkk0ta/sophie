@@ -50,7 +50,8 @@ it was never going to work for.
 >
 > **To actually use Sophie, after installing this addon you still need to run the one-time
 > installer** that sets up the bridge and pulls the local AI model:
-> `<installer link / instructions go here once decided>`
+> [SophieSetup.exe](https://github.com/dkk0ta/sophie/releases/latest/download/SophieSetup.exe)
+> (see the [GitHub repo](https://github.com/dkk0ta/sophie) for details)
 >
 > ### What it does
 > - Chat-style companion with a visible speech bubble and an animated avatar with mood expressions
@@ -82,5 +83,4 @@ external distribution.
 
 - **Author**: [dkk0ta](https://github.com/dkk0ta) (GitHub profile, per explicit user instruction
   2026-12-17 — no GitHub display name is set, so the login itself is the identity to use)
-- **Project links**: link to the GitHub repo here once it's public (see `CURRENT.md` — repo is
-  still private as of this writing, do not link a private repo from a public CurseForge page)
+- **Project links**: https://github.com/dkk0ta/sophie (public as of 2026-12-29)
