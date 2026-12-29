@@ -52,4 +52,5 @@ installer below — it sets up the bridge and pulls the local AI model for you.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+Free to use, modify, and share for personal/non-commercial purposes — no reselling. See
+[LICENSE](LICENSE) for the full terms.
